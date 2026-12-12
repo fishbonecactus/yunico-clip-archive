@@ -8,10 +8,12 @@ def main():
     print("="*40)
 
     print("\n[clip_collector.py 실행]")
-    r=subprocess.run([sys.executable,os.path.join(BASE,"clip_collector.py")])
+    r=subprocess.run([sys.executable,os.path.join(BASE,"clip_collector.py"),"--no-pause"])
 
     if r.returncode:
         print("clip_collector.py 오류 발생")
+        if sys.stdin.isatty():
+            input("엔터를 누르면 종료합니다.")
         exit(1)
 
     print("\n클립 업데이트 완료")

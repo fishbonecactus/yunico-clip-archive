@@ -2,89 +2,69 @@
 <html lang="ko">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1.0">
-<title>YUNICO Clip Archive</title>
-
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css">
-<link rel="stylesheet" href="./style.css">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="dark light">
+<title>유니코 클립 검색기</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.css">
+<link rel="stylesheet" href="./style.css?v=4">
 <link rel="icon" type="image/svg+xml" href="./favicon.svg">
-
+<script>try{document.documentElement.dataset.theme=localStorage.getItem("theme")||(matchMedia("(prefers-color-scheme: light)").matches?"light":"dark")}catch(e){}</script>
 </head>
-
 <body>
-
-<header class="header">
-<h1>CLIP ARCHIVE</h1>
-<p>치지직 <strong>유니코 YUNICO</strong></p>
+<header class="top">
+  <div class="wrap">
+    <div class="brand">
+      <h1><a href="./clip.html">유니코 클립 검색기</a></h1>
+      <p><a class="sub" href="https://chzzk.naver.com/c96c49c253eb4122842679c2a3b9ebc6" target="_blank" rel="noopener noreferrer"><svg class="cz" viewBox="0 0 1024 1024" aria-hidden="true"><rect width="1024" height="1024" rx="300" fill="#000"/><path fill="#00ffa3" d="M437 193H647L584 281H793L535 638H770V796H210L472 433H263Z"/></svg><span>치지직 유니코 YUNICO</span></a></p>
+    </div>
+  </div>
 </header>
 
-<main class="container">
-
-<section class="search-area">
-
-<div class="period-control">
-<select id="period-filter" aria-label="클립 기간 필터">
-<option value="all">전체 기간</option>
-<option value="24h">24시간</option>
-<option value="7d">7일</option>
-<option value="30d">30일</option>
-<option value="3m">3개월</option>
-<option value="6m">6개월</option>
-<option value="1y">1년</option>
-</select>
+<div class="toolbar">
+  <div class="wrap toolbar-in">
+    <div class="tb-side tb-left">
+      <div class="dd" id="cat"></div>
+      <div class="dd" id="period"></div>
+    </div>
+    <label class="search">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><line x1="15.5" y1="15.5" x2="21" y2="21"/></svg>
+      <input id="search" type="search" placeholder="제목·날짜·카테고리 검색" autocomplete="off" enterkeyhint="search">
+      <kbd aria-hidden="true">/</kbd>
+    </label>
+    <div class="tb-side tb-right">
+      <div class="seg" role="group" aria-label="정렬">
+      <button data-sort="latest" aria-pressed="true">최신순</button>
+      <button data-sort="views" aria-pressed="false">인기순</button>
+    </div>
+      <button id="random" class="icon-btn" aria-label="랜덤 클립 열기" title="랜덤 클립">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 3h5v5M4 20 21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/></svg>
+      </button>
+      <span class="help-wrap">
+        <button id="help" class="icon-btn" type="button" aria-label="검색 요령" aria-describedby="tip" aria-expanded="false">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></svg>
+        </button>
+        <div id="tip" class="tip" role="tooltip">
+          <strong>검색 요령</strong>
+          <ul>
+            <li>제목, 날짜(2026.11), 카테고리로 찾아요.</li>
+            <li>띄어쓰기와 대소문자는 구분하지 않아요.</li>
+            <li>자음만 입력하면 초성으로 찾아요. 예: ㅇㄴㅋ</li>
+            <li>검색창 밖에서 <kbd>/</kbd> 키를 누르면 검색창으로 이동해요.</li>
+            <li>섞기 버튼은 지금 조건에 맞는 클립 하나를 무작위로 열어요.</li>
+          </ul>
+        </div>
+      </span>
+      <button id="theme" class="icon-btn" aria-label="화면 모드 변경">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+    </button>
+    </div>
+  </div>
 </div>
 
-<div class="search-box">
-
-<svg class="search-icon" viewBox="0 0 24 24" aria-hidden="true">
-<circle cx="10.5" cy="10.5" r="6.5"></circle>
-<line x1="15.5" y1="15.5" x2="21" y2="21"></line>
-</svg>
-
-<input id="search" type="text" placeholder="클립 제목 또는 날짜 검색">
-
-<button id="clear-search" aria-label="검색 초기화">×</button>
-
-</div>
-
-<div class="right-controls">
-
-<div class="sort-buttons">
-<button class="sort-button active" data-sort="latest">최신순</button>
-<button class="sort-button" data-sort="views">인기순</button>
-</div>
-
-<button id="theme-toggle" class="theme-button" aria-label="화면모드 변경">
-
-<svg class="theme-icon sun-icon" viewBox="0 0 24 24">
-<circle cx="12" cy="12" r="5"></circle>
-<line x1="12" y1="1" x2="12" y2="4"></line>
-<line x1="12" y1="20" x2="12" y2="23"></line>
-<line x1="1" y1="12" x2="4" y2="12"></line>
-<line x1="20" y1="12" x2="23" y2="12"></line>
-<line x1="4" y1="4" x2="7" y2="7"></line>
-<line x1="17" y1="17" x2="20" y2="20"></line>
-<line x1="17" y1="7" x2="20" y2="4"></line>
-<line x1="4" y1="20" x2="7" y2="17"></line>
-</svg>
-
-<svg class="theme-icon moon-icon" viewBox="0 0 24 24">
-<path d="M21 12.8A9 9 0 1 1 11.2 3A7 7 0 0 0 21 12.8Z"></path>
-</svg>
-
-</button>
-
-</div>
-
-</section>
-
-<section id="video-list" class="video-list"></section>
-
-<nav id="pagination" class="pagination"></nav>
-
+<main class="wrap">
+  <section id="list" class="grid"></section>
+  <nav id="pager" class="pager" aria-label="페이지"></nav>
 </main>
-
-<script src="./clip.js"></script>
-
+<script src="./clip.js?v=4"></script>
 </body>
 </html>
