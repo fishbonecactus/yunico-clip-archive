@@ -2,8 +2,9 @@ name: Clip Data Update
 
 on:
   schedule:
-    # 매일 한국 시간 오전 9시
-    - cron: "0 0 * * *"
+    # GitHub Actions의 cron은 UTC 기준 (한국 시간 = UTC+9)
+    # 21:00 UTC = 한국 06:00, 09:00 UTC = 한국 18:00
+    - cron: "0 9,21 * * *"
 
   workflow_dispatch:
 
