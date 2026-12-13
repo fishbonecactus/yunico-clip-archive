@@ -2,35 +2,65 @@ name: Clip Data Update
 
 on:
   schedule:
-    # GitHub Actions의 cron은 UTC 기준 (한국 시간 = UTC+9)
-    # 21:00 UTC = 한국 06:00, 09:00 UTC = 한국 18:00
-    - cron: "0 9,21 * * *"
+    # 예비용 스케줄 (UTC 기준, 한국 시간 = UTC+9)
+    # 정시(06:00, 18:00 KST) 실행은 Cloudflare Worker가 workflow_dispatch로 담당하고,
+    # 이 스케줄은 Worker가 실패했을 때를 대비한 백업이다.
+    # GitHub는 정각에 부하가 몰려 지연/누락이 잦으므로 일부러 정각을 피해 41분에 둔다.
+    # 41분 21,9시 UTC = 한국 06:41, 18:41
+    - cron: "41 21,9 * * *"
 
   workflow_dispatch:
 
 permissions:
   contents: write
+  actions: read
+
+# 같은 워크플로가 겹쳐 실행되며 push가 충돌하지 않도록 순서대로 처리
+concurrency:
+  group: clip-data-update
+  cancel-in-progress: false
 
 jobs:
   update:
     runs-on: ubuntu-latest
 
     steps:
+      # 예비 스케줄로 실행된 경우에만: 최근 3시간 안에 이미 성공한 실행이 있으면 건너뜀
+      - name: Check recent update (backup schedule only)
+        id: gate
+        if: github.event_name == 'schedule'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          last=$(gh run list --repo "$GITHUB_REPOSITORY" --workflow data-update.yml --status success --limit 1 --json createdAt --jq '.[0].createdAt // empty' || true)
+          if [ -n "$last" ]; then
+            age=$(( $(date +%s) - $(date -d "$last" +%s) ))
+            if [ "$age" -lt 10800 ]; then
+              echo "skip=true" >> "$GITHUB_OUTPUT"
+              echo "Updated ${age}s ago - skipping backup run"
+            fi
+          fi
+
       - name: Checkout
+        if: steps.gate.outputs.skip != 'true'
         uses: actions/checkout@v4
 
       - name: Setup Python
+        if: steps.gate.outputs.skip != 'true'
         uses: actions/setup-python@v5
         with:
           python-version: "3.x"
 
       - name: Install requests
+        if: steps.gate.outputs.skip != 'true'
         run: pip install requests
 
       - name: Run clip update
+        if: steps.gate.outputs.skip != 'true'
         run: python update.py
 
       - name: Save changes
+        if: steps.gate.outputs.skip != 'true'
         run: |
           git config --global user.name "github-actions[bot]"
           git config --global user.email "41898282+github-actions[bot]@users.noreply.github.com"
